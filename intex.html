@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Campus Lost &amp; Found</title>
+<meta name="claude:search" content="A college lost and found board. Students post lost or found items, comment and reply, get suggested matches, and mark items as returned. Looks like a campus bulletin board or classifieds feed.">
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#14182b;--mut:#667089;--line:#e2e6f0;--lost:#e5484d;--found:#16a34a;--acc:#4f46e5;--soft:#eef0ff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1020;--card:#161a30;--ink:#eef0ff;--mut:#98a2c3;--line:#2a3050;--soft:#222850}}
+:root[data-theme="dark"]{--bg:#0d1020;--card:#161a30;--ink:#eef0ff;--mut:#98a2c3;--line:#2a3050;--soft:#222850}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:760px;margin:auto;padding:16px}
+h1{margin:4px 0 2px;font-size:26px}
+.sub{color:var(--mut);margin:0 0 14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.stat b{display:block;font-size:22px}.stat span{font-size:12px;color:var(--mut)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}
+input,select,textarea,button{font:inherit;color:inherit}
+input,select,textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;margin:4px 0 10px}
+textarea{min-height:70px;resize:vertical}
+label{font-size:12px;color:var(--mut)}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;font-weight:600}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button.sm{padding:4px 9px;font-size:12px}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.seg button.on{background:var(--soft);border-color:var(--acc)}
+summary{cursor:pointer;font-weight:700;list-style:none}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:520px){.row{grid-template-columns:1fr}}
+.post{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--lost);border-radius:16px;padding:14px;margin-bottom:12px}
+.post.found{border-left-color:var(--found)}.post.done{opacity:.65;border-left-color:var(--mut)}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--lost);color:#fff}
+.found .tag{background:var(--found)}.done .tag{background:var(--mut)}
+.meta{color:var(--mut);font-size:12px;margin:4px 0}
+.post h3{margin:6px 0 2px;font-size:17px}
+.q{background:var(--soft);border-radius:10px;padding:8px 10px;font-size:13px;margin:8px 0}
+.match{background:var(--soft);border-radius:10px;padding:8px 10px;font-size:13px;margin:8px 0}
+.match a{color:var(--acc);font-weight:700;cursor:pointer}
+.cm{border-top:1px solid var(--line);margin-top:10px;padding-top:8px}
+.c{font-size:14px;margin:6px 0}.c small{color:var(--mut)}
+.rep{margin-left:18px;border-left:2px solid var(--line);padding-left:10px}
+.cform{display:flex;gap:6px}.cform input{margin:0}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.note{font-size:12px;color:var(--mut);background:var(--soft);padding:8px 10px;border-radius:10px;margin-bottom:12px}
+.empty{text-align:center;color:var(--mut);padding:30px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>🎒 Campus Lost &amp; Found</h1>
+<p class="sub">Lost something? Found something? Post it here so it gets back to its owner.</p>
+<div id="banner"></div>
+<div class="stats">
+<div class="stat"><b id="sL">0</b><span>Still lost</span></div>
+<div class="stat"><b id="sF">0</b><span>Waiting for owner</span></div>
+<div class="stat"><b id="sR">0</b><span>Returned 🎉</span></div>
+</div>
+
+<details class="box" id="formBox">
+<summary>＋ Post a lost or found item</summary>
+<div style="margin-top:12px">
+<div class="seg" id="typeSeg"><button type="button" data-t="lost" class="on">😟 I lost something</button><button type="button" data-t="found">🙌 I found something</button></div>
+<label for="title">What is it?</label><input id="title" maxlength="80" placeholder="e.g. Black wallet, blue water bottle, ID card">
+<div class="row">
+<div><label for="cat">Category</label><select id="cat"><option>Wallet / Cards</option><option>Phone / Gadget</option><option>Keys</option><option>Books / Notes</option><option>Bag</option><option>Clothing</option><option>ID Card</option><option>Other</option></select></div>
+<div><label for="date">Date</label><input type="date" id="date"></div>
+</div>
+<label for="loc">Where? (campus spot)</label><input id="loc" list="spots" maxlength="60" placeholder="Library, Canteen, Block A…">
+<datalist id="spots"><option>Library</option><option>Canteen</option><option>Main Gate</option><option>Sports Ground</option><option>Computer Lab</option><option>Hostel</option><option>Bus Stop</option><option>Auditorium</option></datalist>
+<label for="desc">Details (colour, brand, marks)</label><textarea id="desc" maxlength="400"></textarea>
+<div id="qWrap" style="display:none"><label for="ques">Verification question for the owner (keep the answer secret!)</label><input id="ques" maxlength="100" placeholder="e.g. What is the wallpaper on the phone?"></div>
+<label for="name">Your name</label><input id="name" maxlength="40" placeholder="Shown on your post">
+<button class="pri" id="submit" type="button">Post it</button>
+<span id="formMsg" class="meta"></span>
+</div>
+</details>
+
+<div class="box">
+<input id="q" placeholder="🔍 Search items, places, details…" style="margin-top:0">
+<div class="seg" id="fSeg"><button data-f="all" class="on">All</button><button data-f="lost">Lost</button><button data-f="found">Found</button><button data-f="done">Returned</button></div>
+<select id="fCat" style="margin:0"><option value="">All categories</option></select>
+</div>
+<div id="list"><div class="empty">Loading…</div></div>
+<p class="note">Tip: don’t post phone numbers publicly. Use the comments to coordinate, and meet at a safe campus spot such as the security office.</p>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let db=null,uid=null,posts=[],comments=[],type='lost',filter='all',loaded=false,pending=false,replyTo={},openC={};
+try{uid=localStorage.getItem('lf_uid');if(!uid){uid='g'+Math.random().toString(36).slice(2);localStorage.setItem('lf_uid',uid)}$('name').value=localStorage.getItem('lf_name')||''}catch(e){uid=uid||'g'+Math.random().toString(36).slice(2)}
+$('date').valueAsDate=new Date();
+[...$('cat').options].forEach(o=>$('fCat').add(new Option(o.text,o.text)));
+
+function ago(t){const m=Math.floor((Date.now()-t)/60000);if(m<1)return'just now';if(m<60)return m+' min ago';const h=Math.floor(m/60);if(h<24)return h+' h ago';return Math.floor(h/24)+' d ago'}
+function words(p){return new Set((p.title+' '+(p.desc||'')).toLowerCase().split(/\W+/).filter(w=>w.length>3))}
+function matches(p){
+  if(p.status==='resolved')return[];const a=words(p);
+  return posts.filter(o=>o.type!==p.type&&o.status!=='resolved').map(o=>{
+    let s=0;words(o).forEach(w=>{if(a.has(w))s+=2});
+    if(o.category===p.category)s++;if(o.location&&p.location&&o.location.toLowerCase()===p.location.toLowerCase())s++;
+    return{o,s}}).filter(x=>x.s>=4).sort((x,y)=>y.s-x.s).slice(0,2).map(x=>x.o);
+}
+
+const store={
+  add(c,d){if(db)return db.collection(c).add(d).catch(fail);const arr=c==='posts'?posts:comments;d.id='l'+Math.random().toString(36).slice(2);arr.push(d);render();},
+  upd(c,id,d){if(db)return db.doc(c+'/'+id).update(d).catch(fail);const o=(c==='posts'?posts:comments).find(x=>x.id===id);Object.assign(o,d);render();},
+  del(c,id){if(db)return db.doc(c+'/'+id).delete().catch(fail);const arr=c==='posts'?posts:comments;arr.splice(arr.findIndex(x=>x.id===id),1);render();}
+};
+function fail(e){$('banner').innerHTML='<div class="note">Couldn’t save that. '+(e&&e.code==='not_granted'?'You may need contributor access to this page.':'Please try again.')+'</div>'}
+
+function render(){
+  if(document.activeElement&&$('list').contains(document.activeElement)&&document.activeElement.tagName==='INPUT'){pending=true;return}
+  pending=false;
+  const open=posts.filter(p=>p.status!=='resolved');
+  $('sL').textContent=open.filter(p=>p.type==='lost').length;$('sF').textContent=open.filter(p=>p.type==='found').length;$('sR').textContent=posts.length-open.length;
+  const q=$('q').value.toLowerCase().trim(),cat=$('fCat').value;
+  const shown=posts.filter(p=>{
+    if(filter==='done'?p.status!=='resolved':(p.status==='resolved'||(filter!=='all'&&p.type!==filter)))return false;
+    if(cat&&p.category!==cat)return false;
+    return !q||(p.title+' '+p.desc+' '+p.location+' '+p.category).toLowerCase().includes(q);
+  }).sort((a,b)=>b.createdAt-a.createdAt);
+  if(!loaded){return}
+  if(!shown.length){$('list').innerHTML='<div class="empty">Nothing here yet. Be the first to post! ✨</div>';return}
+  $('list').innerHTML=shown.map(card).join('');
+}
+function card(p){
+  const done=p.status==='resolved',mine=p.authorId===uid;
+  const cs=comments.filter(c=>c.postId===p.id).sort((a,b)=>a.createdAt-b.createdAt);
+  const tops=cs.filter(c=>!c.parentId);
+  const cm=c=>`<div class="c"><b>${esc(c.name)}</b> <small>${ago(c.createdAt)}</small>${c.authorId===p.authorId?' <small>· poster</small>':''}<br>${esc(c.text)}<br><button class="sm" data-reply="${esc(p.id)}|${esc(c.id)}|${esc(c.name)}">Reply</button>${c.authorId===uid?` <button class="sm" data-delc="${esc(c.id)}">Delete</button>`:''}</div>`;
+  const thread=tops.map(c=>cm(c)+cs.filter(r=>r.parentId===c.id).map(r=>`<div class="rep">${cm(r)}</div>`).join('')).join('');
+  const m=matches(p).map(o=>`<a data-goto="${esc(o.id)}">${esc(o.title)}</a>`).join(', ');
+  const rp=replyTo[p.id];
+  return `<div class="post ${p.type} ${done?'done':''}" id="p-${esc(p.id)}">
+<span class="tag">${done?'✅ RETURNED':p.type==='lost'?'LOST':'FOUND'}</span> <span class="meta">${esc(p.category)} · ${ago(p.createdAt)}</span>
+<h3>${esc(p.title)}</h3>
+<div class="meta">📍 ${esc(p.location||'Unknown')} · 📅 ${esc(p.date||'')} · by ${esc(p.name)}</div>
+${p.desc?`<div>${esc(p.desc)}</div>`:''}
+${p.type==='found'&&p.question&&!done?`<div class="q">🔐 To claim this, answer: <b>${esc(p.question)}</b> (reply in the comments)</div>`:''}
+${m?`<div class="match">💡 Possible match: ${m}</div>`:''}
+<div class="acts">${mine&&!done?`<button class="sm" data-done="${esc(p.id)}">Mark as returned</button>`:''}${mine?`<button class="sm" data-delp="${esc(p.id)}">Delete</button>`:''}<button class="sm" data-tog="${esc(p.id)}">💬 ${cs.length} comment${cs.length===1?'':'s'}</button></div>
+${openC[p.id]?`<div class="cm">${thread||'<div class="meta">No comments yet.</div>'}
+${rp?`<div class="meta">Replying to ${esc(rp.name)} <button class="sm" data-cancel="${esc(p.id)}">✕</button></div>`:''}
+<div class="cform"><input id="ci-${esc(p.id)}" maxlength="300" placeholder="${p.type==='lost'?'I think I found this…':'This is mine! Answer…'}"><button class="pri sm" data-send="${esc(p.id)}">Send</button></div></div>`:''}
+</div>`;
+}
+
+$('list').addEventListener('click',e=>{
+  const t=e.target.closest('button,a');if(!t)return;const d=t.dataset;
+  if(d.tog){openC[d.tog]=!openC[d.tog];render()}
+  else if(d.reply){const[p,c,n]=d.reply.split('|');replyTo[p]={id:c,name:n};openC[p]=true;render();$('ci-'+p)&&$('ci-'+p).focus()}
+  else if(d.cancel){delete replyTo[d.cancel];render()}
+  else if(d.send){
+    const inp=$('ci-'+d.send),text=inp.value.trim();if(!text)return;
+    const nm=$('name').value.trim()||prompName();
+    store.add('comments',{postId:d.send,parentId:replyTo[d.send]?replyTo[d.send].id:null,name:nm,authorId:uid,text,createdAt:Date.now()});
+    delete replyTo[d.send];inp.value='';
+  }
+  else if(d.done){if(t.dataset.sure){store.upd('posts',d.done,{status:'resolved'})}else{t.dataset.sure=1;t.textContent='Sure? Tap again'}}
+  else if(d.delp){if(t.dataset.sure){store.del('posts',d.delp)}else{t.dataset.sure=1;t.textContent='Sure? Tap again'}}
+  else if(d.delc){store.del('comments',d.delc)}
+  else if(d.goto){const el=$('p-'+d.goto);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.style.outline='2px solid var(--acc)';setTimeout(()=>el.style.outline='',1800)}}
+});
+function prompName(){return'Student'}
+$('list').addEventListener('focusout',()=>{if(pending)setTimeout(render,50)});
+$('list').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id.startsWith('ci-')){const b=e.target.parentNode.querySelector('[data-send]');b&&b.click()}});
+
+$('typeSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;type=b.dataset.t;[...$('typeSeg').children].forEach(x=>x.classList.toggle('on',x===b));$('qWrap').style.display=type==='found'?'block':'none'});
+$('fSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filter=b.dataset.f;[...$('fSeg').children].forEach(x=>x.classList.toggle('on',x===b));render()});
+$('q').addEventListener('input',render);$('fCat').addEventListener('change',render);
+$('submit').addEventListener('click',()=>{
+  const title=$('title').value.trim(),name=$('name').value.trim();
+  if(!title||!name){$('formMsg').textContent='Please add an item name and your name.';return}
+  try{localStorage.setItem('lf_name',name)}catch(e){}
+  store.add('posts',{type,title,category:$('cat').value,location:$('loc').value.trim(),date:$('date').value,desc:$('desc').value.trim(),question:type==='found'?$('ques').value.trim():'',name,authorId:uid,status:'open',createdAt:Date.now()});
+  ['title','loc','desc','ques'].forEach(i=>$(i).value='');$('formMsg').textContent='Posted! ✅';$('formBox').open=false;
+});
+
+(async()=>{
+  const timer=setTimeout(()=>{if(!loaded){loaded=true;$('banner').innerHTML='<div class="note">Shared board unavailable, so posts here are only on your device for now.</div>';render()}},10000);
+  try{
+    if(window.claude&&claude.use){
+      try{const u=await claude.use('user');const id=u&&await u.id();if(id)uid=id}catch(e){}
+      db=await claude.use('db');
+    }
+  }catch(e){db=null}
+  if(!db){clearTimeout(timer);loaded=true;$('banner').innerHTML='<div class="note">Offline preview: posts are only saved on this device until the board is connected.</div>';render();return}
+  db.collection('posts').onSnapshot(s=>{clearTimeout(timer);loaded=true;posts=s.docs.map(d=>({id:d.id,...d.data()}));render()},()=>{});
+  db.collection('comments').onSnapshot(s=>{comments=s.docs.map(d=>({id:d.id,...d.data()}));render()},()=>{});
+})();
+</script>
+</body>
+</html>
